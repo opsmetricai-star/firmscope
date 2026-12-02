@@ -35,7 +35,7 @@ The fonts here (Newsreader, Public Sans, IBM Plex Mono) are look-alike choices.
 - [ ] Organizations and team roles
 - [ ] Notifications, third-party integrations, analytics reports, intent signals
 - [ ] File storage (CSV files are parsed and not retained)
-- [ ] Automated payment webhooks
+- [x] Stripe webhook with signature check (not yet tested with a live event)
 - [ ] End-to-end test against a live Supabase project and Gemini key
 
 ## To finish the replica
