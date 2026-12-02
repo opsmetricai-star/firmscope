@@ -17,7 +17,7 @@ The fonts here (Newsreader, Public Sans, IBM Plex Mono) are look-alike choices.
 - [x] Waterfall enrichment: tag, highlighted heading, three numbered rows
 
 ## Not verified, therefore not replicated
-- [ ] Remaining homepage sections, their order and count
+- [ ] Reference homepage sections beyond the screenshots (components/HomeSections.tsx is our own design in the same style)
 - [ ] Reference footer (current footer is a minimal stand-in)
 - [ ] Navigation dropdowns
 - [ ] Solutions, Product, Data, Resources, Pricing pages (current pages are short stand-ins)

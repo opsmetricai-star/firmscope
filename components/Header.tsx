@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import Logo from "./Logo";
+import { OneMark } from "./Art";
 
 const nav = [["Solutions", "/solutions"], ["Product", "/product"], ["Data", "/data"], ["Resources", "/resources"], ["Pricing", "/pricing"]];
 
@@ -12,9 +13,9 @@ export default function Header() {
     <>
       {banner && (
         <div className="bg-ink text-white">
-          <div className="wrap flex items-center justify-between gap-3 py-3.5">
-            <span className="text-lg"><b>Firmscope</b>One</span>
-            <span className="flex items-center gap-3">
+          <div className="wrap flex items-center justify-between gap-2 !px-4 py-3.5 sm:!px-6">
+            <OneMark className="text-base sm:text-xl" />
+            <span className="flex items-center gap-2 sm:gap-3">
               <Link href="/product" className="btn-primary whitespace-nowrap !px-3 !py-2 text-xs sm:text-sm">Explore Firmscope One</Link>
               <button onClick={() => setBanner(false)} aria-label="Dismiss banner" className="text-2xl text-neutral-400">×</button>
             </span>
@@ -39,7 +40,7 @@ export default function Header() {
         <div className="fixed inset-0 z-50 bg-black/20 backdrop-blur-md lg:hidden" onClick={() => setOpen(false)}>
           <div className="ml-auto h-full w-[88%] max-w-md overflow-y-auto bg-white" onClick={(e) => { e.stopPropagation(); if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>
             <div className="flex items-center justify-between p-6"><Logo /><button onClick={() => setOpen(false)} aria-label="Close menu" className="text-3xl">×</button></div>
-            <nav className="border-t border-line px-6">{nav.map(([l, h]) => <Link key={h} href={h} className="block border-b border-emerald-200 py-5 text-lg">{l}</Link>)}</nav>
+            <nav className="border-t border-line px-6">{nav.map(([l, h]) => <Link key={h} href={h} className="block border-b border-emerald-200 py-5 text-lg active:border-y-4 active:border-brand focus-visible:border-y-4 focus-visible:border-brand">{l}</Link>)}</nav>
             <div className="grid gap-3 p-6">
               <Link href="/signup" className="btn-primary">Free trial</Link>
               <Link href="/contact" className="btn-outline">Contact sales</Link>

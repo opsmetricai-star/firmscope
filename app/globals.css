@@ -22,7 +22,12 @@ body { background: var(--color-cream); color: var(--color-ink); }
   &:disabled { opacity: .5; }
 }
 
+@keyframes flow { to { stroke-dashoffset: -18; } }
+.flow { animation: flow 1.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+
 @layer components {
+  .highlight { background: linear-gradient(179deg, transparent 6%, var(--color-mark) 7% 94%, transparent 95%); color: inherit; padding-inline: .1em; }
   .btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
   .btn-outline { @apply btn border-2 border-ink text-ink hover:bg-ink hover:text-white; }
   .btn-soft { @apply btn bg-neutral-100 text-ink hover:bg-neutral-200; }
