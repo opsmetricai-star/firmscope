@@ -20,6 +20,8 @@ Set the three `PAYMENT_LINK_*` variables (Starter $47, Plus $57, Pro $97 a month
 
 ## Before launch
 - Credit allowances (50, 500, 1,000, 3,000) are placeholders.
-- Privacy Policy and Terms pages need real legal text.
-- The public contact form has no rate limiting.
-- Read contact-form and newsletter entries in the `leads` table.
+- Privacy Policy and Terms need legal review, a legal entity name and a contact address.
+- In Supabase Auth > URL configuration, set Site URL to the live address and allow `<site>/**`.
+- Paste the templates in `supabase/email/` into Supabase Auth > Email templates.
+- Payment links default to Stripe test links; set live links before charging.
+- Marketing opt-ins are stored in the `leads` table.

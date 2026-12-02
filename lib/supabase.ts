@@ -7,6 +7,7 @@ export const configured = () => Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && 
 export async function supabase() {
   const store = await cookies();
   return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(15_000) }) },
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {

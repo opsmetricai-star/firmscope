@@ -33,7 +33,7 @@ export async function addAccount(f: FormData) {
   const row = accountRow(formRow(f));
   if (!row.name) back("/app/accounts", "error", "Name is required.");
   const { error } = await db.from("accounts").insert(row);
-  back("/app/accounts", error ? "error" : "ok", error?.message ?? "Account added.");
+  back("/app/accounts", error ? "error" : "ok", error ? "The change could not be saved. Please try again." : "Account added.");
 }
 
 export async function importAccounts(f: FormData) {
@@ -41,7 +41,7 @@ export async function importAccounts(f: FormData) {
   const rows = (await readCsv(f, "/app/accounts")).map(accountRow).filter((r) => r.name);
   if (!rows.length) back("/app/accounts", "error", "No rows had a name column.");
   const { error } = await db.from("accounts").insert(rows);
-  back("/app/accounts", error ? "error" : "ok", error?.message ?? `Imported ${rows.length} accounts.`);
+  back("/app/accounts", error ? "error" : "ok", error ? "The change could not be saved. Please try again." : `Imported ${rows.length} accounts.`);
 }
 
 export async function addContact(f: FormData) {
@@ -49,7 +49,7 @@ export async function addContact(f: FormData) {
   const row = contactRow(formRow(f));
   if (!row.full_name) back("/app/contacts", "error", "Full name is required.");
   const { error } = await db.from("contacts").insert(row);
-  back("/app/contacts", error ? "error" : "ok", error?.message ?? "Contact added.");
+  back("/app/contacts", error ? "error" : "ok", error ? "The change could not be saved. Please try again." : "Contact added.");
 }
 
 export async function importContacts(f: FormData) {
@@ -57,7 +57,7 @@ export async function importContacts(f: FormData) {
   const rows = (await readCsv(f, "/app/contacts")).map(contactRow).filter((r) => r.full_name);
   if (!rows.length) back("/app/contacts", "error", "No rows had a full_name column.");
   const { error } = await db.from("contacts").insert(rows);
-  back("/app/contacts", error ? "error" : "ok", error?.message ?? `Imported ${rows.length} contacts.`);
+  back("/app/contacts", error ? "error" : "ok", error ? "The change could not be saved. Please try again." : `Imported ${rows.length} contacts.`);
 }
 
 export async function importSources(f: FormData) {
@@ -71,14 +71,14 @@ export async function importSources(f: FormData) {
   }).filter((r) => r.full_name && r.company_domain && (r.email || r.phone));
   if (!rows.length) back("/app/sources", "error", "Rows need full_name, company_domain and an email or phone.");
   const { error } = await db.from("source_records").insert(rows);
-  back("/app/sources", error ? "error" : "ok", error?.message ?? `Loaded ${rows.length} records from ${source}.`);
+  back("/app/sources", error ? "error" : "ok", error ? "The change could not be saved. Please try again." : `Loaded ${rows.length} records from ${source}.`);
 }
 
 export async function enrich() {
   const { db } = await requireUser();
   const path = "/app/contacts";
   const { data: contacts, error } = await db.from("contacts").select("*").or("email.eq.,phone.eq.").neq("company_domain", "").order("created_at").limit(1000);
-  if (error) back(path, "error", error.message);
+  if (error) back(path, "error", "The data could not be loaded. Please try again.");
   if (!contacts.length) back(path, "ok", "No contacts are missing details.");
 
   const domains = [...new Set(contacts.map((c) => c.company_domain))];
@@ -86,7 +86,7 @@ export async function enrich() {
   for (let d = 0; d < domains.length; d += 100) {
     for (let from = 0; ; from += 1000) {
       const page = await db.from("source_records").select("*").in("company_domain", domains.slice(d, d + 100)).order("id").range(from, from + 999);
-      if (page.error) back(path, "error", page.error.message);
+      if (page.error) back(path, "error", "The data could not be loaded. Please try again.");
       records.push(...page.data);
       if (page.data.length < 1000) break;
     }
@@ -120,7 +120,7 @@ export async function createList(f: FormData) {
   const name = text(f, "name", 100);
   if (!name) back("/app/lists", "error", "Name the list.");
   const { error } = await db.from("lists").insert({ name });
-  back("/app/lists", error ? "error" : "ok", error?.message ?? "List created.");
+  back("/app/lists", error ? "error" : "ok", error ? "The change could not be saved. Please try again." : "List created.");
 }
 
 export async function addToList(f: FormData) {
@@ -129,7 +129,7 @@ export async function addToList(f: FormData) {
   const ids = f.getAll("contact").map(String);
   if (!list_id || !ids.length) back("/app/contacts", "error", "Select contacts and a list.");
   const { error } = await db.from("list_members").upsert(ids.map((contact_id) => ({ list_id, contact_id })), { onConflict: "list_id,contact_id", ignoreDuplicates: true });
-  back("/app/contacts", error ? "error" : "ok", error?.message ?? "Added to list.");
+  back("/app/contacts", error ? "error" : "ok", error ? "The change could not be saved. Please try again." : "Added to list.");
 }
 
 export async function remove(f: FormData) {
@@ -138,33 +138,58 @@ export async function remove(f: FormData) {
   const path = table === "source_records" ? "/app/sources" : `/app/${table}`;
   const q = db.from(table).delete();
   const { error } = table === "source_records" ? await q.eq("source", text(f, "id", 100)) : await q.eq("id", text(f, "id"));
-  back(path, error ? "error" : "ok", error?.message ?? "Deleted.");
+  back(path, error ? "error" : "ok", error ? "The change could not be saved. Please try again." : "Deleted.");
+}
+
+const unavailable = "AI analysis is temporarily unavailable. Please try again shortly.";
+
+/** Analyzes one account. Returns an error message, or null on success. */
+async function analyze(db: Awaited<ReturnType<typeof requireUser>>["db"], account: Record<string, any>) {
+  const { data: contacts } = account.domain
+    ? await db.from("contacts").select("full_name,title").eq("company_domain", account.domain).limit(50)
+    : { data: [] };
+  const spend = await db.rpc("consume_credits", { amount: 1 });
+  if (spend.error) return unavailable;
+  if (!spend.data) return "No credits left this month.";
+  try {
+    const content = await generateBrief({ name: account.name, domain: account.domain, industry: account.industry, employees: account.employees, notes: account.notes, contacts: contacts ?? [] });
+    const { error } = await db.from("ai_briefs").insert({ account_id: account.id, content });
+    return error ? unavailable : null;
+  } catch (e) {
+    console.warn("AI analysis failed", e);
+    return unavailable;
+  }
 }
 
 export async function createBrief(f: FormData) {
   const { db } = await requireUser();
   const path = "/app/ai";
-  if (!process.env.GEMINI_API_KEY) back(path, "error", "GEMINI_API_KEY is not configured.");
+  if (!process.env.GEMINI_API_KEY) back(path, "error", unavailable);
   const { data: account } = await db.from("accounts").select("*").eq("id", text(f, "account_id")).single();
-  if (!account) back(path, "error", "Choose an account.");
-  const { data: contacts } = account.domain
-    ? await db.from("contacts").select("full_name,title").eq("company_domain", account.domain).limit(50)
-    : { data: [] };
-  const spend = await db.rpc("consume_credits", { amount: 1 });
-  if (spend.error || !spend.data) back(path, "error", "No credits left this month.");
-  let content;
-  try {
-    content = await generateBrief({ name: account.name, domain: account.domain, industry: account.industry, employees: account.employees, notes: account.notes, contacts: contacts ?? [] });
-  } catch (e) {
-    console.error("brief generation failed", e);
-    back(path, "error", "The AI service did not return a usable brief. Please try again.");
+  if (!account) back(path, "error", "Add an account first, then run the analysis.");
+  const failure = await analyze(db, account);
+  back(path, failure ? "error" : "ok", failure ?? "Analysis complete.");
+}
+
+export async function analyzeNew() {
+  const { db } = await requireUser();
+  const path = "/app/ai";
+  if (!process.env.GEMINI_API_KEY) back(path, "error", unavailable);
+  const { data, error } = await db.from("accounts").select("*, ai_briefs(id)").order("created_at").limit(500);
+  if (error) back(path, "error", unavailable);
+  const pending = data.filter((a) => !a.ai_briefs.length).slice(0, 5);
+  if (!pending.length) back(path, "ok", "No accounts are waiting for analysis.");
+  let done = 0;
+  for (const account of pending) {
+    const failure = await analyze(db, account);
+    if (failure) back(path, "error", `Analyzed ${done} of ${pending.length}. ${failure}`);
+    done++;
   }
-  const { error } = await db.from("ai_briefs").insert({ account_id: account.id, content });
-  back(path, error ? "error" : "ok", error?.message ?? "Brief created.");
+  back(path, "ok", `Analysis complete: ${done} processed.`);
 }
 
 export async function saveProfile(f: FormData) {
   const { db, user } = await requireUser();
   const { error } = await db.from("profiles").update({ full_name: text(f, "full_name", 200), company: text(f, "company", 200) }).eq("id", user.id);
-  back("/app/settings", error ? "error" : "ok", error?.message ?? "Saved.");
+  back("/app/settings", error ? "error" : "ok", error ? "The change could not be saved. Please try again." : "Saved.");
 }

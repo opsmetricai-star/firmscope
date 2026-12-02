@@ -3,7 +3,7 @@ import Logo from "@/components/Logo";
 import { logOut } from "@/lib/auth-actions";
 import { requireUser } from "@/lib/supabase";
 
-const nav = [["Home", ""], ["Accounts", "/accounts"], ["Contacts", "/contacts"], ["Sources", "/sources"], ["Lists", "/lists"], ["AI briefs", "/ai"], ["Billing", "/billing"], ["Settings", "/settings"]];
+const nav = [["Home", ""], ["Accounts", "/accounts"], ["Contacts", "/contacts"], ["Sources", "/sources"], ["Lists", "/lists"], ["AI analysis", "/ai"], ["Billing", "/billing"], ["Settings", "/settings"]];
 
 export const dynamic = "force-dynamic";
 

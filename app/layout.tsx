@@ -7,8 +7,8 @@ const display = Newsreader({ subsets: ["latin"], variable: "--f-display" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: "400", variable: "--f-mono" });
 
 export const metadata: Metadata = {
-  title: { default: "Firmscope — the AI platform for go-to-market teams", template: "%s · Firmscope" },
-  description: "Keep accounts, contacts and sources in one place, fill the gaps, and brief your team with AI.",
+  title: { default: "Firmscope: the AI engine for B2B revenue teams", template: "%s | Firmscope" },
+  description: "Firmscope AI analyzes accounts, predicts priority, recommends decisions and automates research for B2B revenue teams.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -8,6 +8,7 @@ export async function proxy(request: NextRequest) {
   if (!url || !key) return toLogin();
   let response = NextResponse.next({ request });
   const db = createServerClient(url, key, {
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(15_000) }) },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list) => {

@@ -16,7 +16,7 @@ export default function ContentPage({ tag, title, intro, items }: { tag: string;
             </li>
           ))}
         </ol>
-        <Link href="/signup" className="btn-primary mt-10">Start free trial ↗</Link>
+        <Link href="/signup" className="btn-primary mt-10">Sign up</Link>
       </section>
     </SiteShell>
   );

@@ -1,15 +1,17 @@
 "use server";
 import { redirect } from "next/navigation";
+import { paidPlan } from "./plans";
+import { siteUrl } from "./site";
 import { z } from "zod";
 import { back, configured, supabase } from "./supabase";
 
 const email = z.email();
 const password = z.string().min(8).max(72);
-const site = () => process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const destination = (f: FormData) => { const plan = paidPlan(f.get("plan")); return plan ? `/checkout/${plan.id}` : "/app"; };
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
 function guard(path: string) {
-  if (!configured()) back(path, "error", "Supabase is not configured yet.");
+  if (!configured()) back(path, "error", "Account access is temporarily unavailable. Please try again shortly.");
 }
 
 export async function signUp(f: FormData) {
@@ -17,11 +19,11 @@ export async function signUp(f: FormData) {
   const e = email.safeParse(text(f, "email")), p = password.safeParse(f.get("password"));
   if (!e.success || !p.success) back("/signup", "error", "Enter a valid email and a password of at least 8 characters.");
   const db = await supabase();
-  const { data, error } = await db.auth.signUp({ email: e.data, password: p.data, options: { data: { full_name: text(f, "full_name") }, emailRedirectTo: `${site()}/auth/callback` } });
+  const { data, error } = await db.auth.signUp({ email: e.data, password: p.data, options: { data: { full_name: text(f, "full_name") }, emailRedirectTo: `${await siteUrl()}/auth/callback?next=${destination(f)}` } });
   if (error) back("/signup", "error", error.message);
   if (f.get("updates")) await db.from("leads").insert({ email: e.data, topic: "updates" });
-  if (!data.session) back("/login", "ok", "Check your email to confirm your account.");
-  redirect("/app");
+  if (!data.session) back(`/login?plan=${paidPlan(f.get("plan"))?.id ?? ""}`, "ok", "Check your email to confirm your account.");
+  redirect(destination(f));
 }
 
 export async function logIn(f: FormData) {
@@ -29,7 +31,7 @@ export async function logIn(f: FormData) {
   const db = await supabase();
   const { error } = await db.auth.signInWithPassword({ email: text(f, "email"), password: String(f.get("password") ?? "") });
   if (error) back("/login", "error", error.message);
-  redirect("/app");
+  redirect(destination(f));
 }
 
 export async function logOut() {
@@ -41,7 +43,7 @@ export async function forgotPassword(f: FormData) {
   guard("/forgot-password");
   const e = email.safeParse(text(f, "email"));
   if (!e.success) back("/forgot-password", "error", "Enter a valid email.");
-  const { error } = await (await supabase()).auth.resetPasswordForEmail(e.data, { redirectTo: `${site()}/auth/callback?next=/reset-password` });
+  const { error } = await (await supabase()).auth.resetPasswordForEmail(e.data, { redirectTo: `${await siteUrl()}/auth/callback?next=/reset-password` });
   if (error) back("/forgot-password", "error", error.message);
   back("/forgot-password", "ok", "If that address has an account, a reset link is on its way.");
 }
@@ -55,11 +57,3 @@ export async function resetPassword(f: FormData) {
   redirect("/app");
 }
 
-export async function contactSales(f: FormData) {
-  guard("/contact");
-  const e = email.safeParse(text(f, "email"));
-  if (!e.success) back("/contact", "error", "Enter a valid email.");
-  const { error } = await (await supabase()).from("leads").insert({ email: e.data, name: text(f, "name").slice(0, 200), topic: text(f, "topic").slice(0, 50), message: text(f, "message").slice(0, 4000) });
-  if (error) back("/contact", "error", "Your message could not be saved. Please try again.");
-  back("/contact", "ok", "Thanks. Your message has been received.");
-}

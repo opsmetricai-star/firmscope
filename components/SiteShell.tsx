@@ -3,8 +3,8 @@ import Header from "./Header";
 import Logo from "./Logo";
 
 const cols: [string, [string, string][]][] = [
-  ["Platform", [["Firmscope One", "/product"], ["Solutions", "/solutions"], ["Data", "/data"], ["Pricing", "/pricing"]]],
-  ["Support", [["Resources", "/resources"], ["Contact sales", "/contact"], ["Log in", "/login"]]],
+  ["Platform", [["Platform", "/product"], ["Solutions", "/solutions"], ["Data", "/data"], ["Pricing", "/pricing"]]],
+  ["Company", [["Resources", "/resources"], ["Sign up", "/signup"], ["Log in", "/login"]]],
   ["Legal", [["Privacy Policy", "/privacy"], ["Terms of Use", "/terms"]]],
 ];
 
@@ -23,7 +23,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
             </div>
           ))}
         </div>
-        <p className="wrap border-t border-white/10 py-6 text-sm text-neutral-400">© {new Date().getFullYear()} Firmscope</p>
+        <p className="wrap border-t border-white/10 py-6 text-sm text-neutral-400">Copyright {new Date().getFullYear()} Firmscope</p>
       </footer>
     </>
   );

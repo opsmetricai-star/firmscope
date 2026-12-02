@@ -1,27 +1,16 @@
-export function OneMark({ className = "" }: { className?: string }) {
-  return (
-    <span className={`inline-flex items-center gap-1.5 tracking-tight ${className}`}>
-      <svg width="1.35em" height="1em" viewBox="0 0 38 28" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" aria-hidden>
-        <path d="M3 18c0-12 10-12 10-2s10 12 10 0M15 12c0-12 12-12 12-2s8 10 8 0M8 14h22" />
-      </svg>
-      <span><b>Firmscope</b>One</span>
-    </span>
-  );
-}
-
-const menu: [string, boolean][] = [["Home", false], ["Accounts", false], ["Contacts", false], ["Sources", false], ["Lists", false], ["AI briefs", false], ["Billing", false], ["Settings", false]];
+const menu: [string, boolean][] = [["Home", false], ["Accounts", false], ["Contacts", false], ["Sources", false], ["Lists", false], ["AI analysis", false], ["Billing", false], ["Settings", false]];
 
 export function ProductMock() {
   return (
     <figure className="mt-16 overflow-hidden rounded-xl border border-line bg-white text-[8px] shadow-[0_24px_60px_-20px_rgb(0_0_0/0.25)] sm:text-sm" aria-label="Illustration of the Firmscope workspace">
       <div className="flex items-center gap-1.5 border-b border-line bg-neutral-50 px-2.5 py-2">
         {["bg-red-500", "bg-amber-400", "bg-green-500"].map((c) => <i key={c} className={`size-2 rounded-full sm:size-3 ${c}`} />)}
-        <span className="ml-3 flex-1 rounded border border-line bg-white px-2 text-neutral-400">app.firmscope / workspace</span>
+        <span className="ml-3 flex-1 rounded border border-line bg-white px-2 text-neutral-400">Firmscope workspace</span>
       </div>
       <div className="flex min-h-80 sm:min-h-[30rem]">
         <div className="w-[28%] max-w-56 border-r border-line bg-neutral-50 p-2 sm:p-4">
-          <OneMark className="text-[1.25em]" />
-          <p className="mt-3 rounded border border-line bg-white px-2 py-1 text-neutral-400">⌕ Find</p>
+          <p className="text-[1.25em] font-semibold">firmscope</p>
+          <p className="mt-3 rounded border border-line bg-white px-2 py-1 text-neutral-400">Search</p>
           <p className="mt-3 font-mono text-[0.8em] uppercase text-neutral-400">Your workspace</p>
           <ul className="mt-1 space-y-1">
             {menu.map(([m], i) => <li key={m} className={`flex items-center gap-2 rounded px-2 py-1 ${i ? "text-neutral-600" : "bg-neutral-200 font-medium"}`}><i className="size-2 rounded-sm border border-neutral-500" />{m}</li>)}
@@ -30,8 +19,8 @@ export function ProductMock() {
         <div className="flex-1 p-3 sm:p-8">
           <p className="ml-auto w-fit rounded-lg bg-neutral-100 px-3 py-2">Brief me on this account</p>
           <div className="mt-6 rounded-lg border border-line p-3">
-            <p className="flex justify-between gap-2"><span><b className="text-brand">✦ Running</b> account, contacts</span><span className="font-mono text-brand">THINKING</span></p>
-            <p className="mt-1 text-muted">✓ Reading the records in your workspace to draft talking points, gaps and next steps.</p>
+            <p className="flex justify-between gap-2"><span><b className="text-brand">Analyzing</b> account, contacts</span><span className="font-mono text-brand">THINKING</span></p>
+            <p className="mt-1 text-muted">Scoring priority, flagging risk and deciding the next action from account records.</p>
           </div>
           <div className="mt-4 space-y-2" aria-hidden>{["w-11/12", "w-4/5", "w-2/3"].map((w) => <p key={w} className={`h-2 animate-pulse rounded bg-neutral-100 ${w}`} />)}</div>
         </div>

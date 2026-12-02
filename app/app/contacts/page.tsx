@@ -12,7 +12,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
   if (term) query = query.or(`full_name.ilike.%${term}%,title.ilike.%${term}%,company_domain.ilike.%${term}%,email.ilike.%${term}%`);
   const [{ data, error }, lists] = await Promise.all([query, db.from("lists").select("id,name").order("name")]);
   if (error) throw new Error(error.message);
-  const scored = (v: string, s: number | null) => v ? <>{v}{s != null && <span className="ml-1 rounded bg-mark px-1 text-xs">{s}</span>}</> : "—";
+  const scored = (v: string, s: number | null) => v ? <>{v}{s != null && <span className="ml-1 rounded bg-mark px-1 text-xs">{s}</span>}</> : <span className="text-muted">Missing</span>;
   return (
     <>
       <h1 className="display mb-6 text-4xl">Contacts</h1>

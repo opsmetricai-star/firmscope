@@ -1,5 +1,5 @@
 import ContentPage from "@/components/ContentPage";
 export const metadata = { title: "Privacy Policy" };
 export default function Page() {
-  return <ContentPage tag="Legal" title="Privacy Policy" intro="This policy has not been published yet. It must be written and legally reviewed before Firmscope accepts real customers." items={[]} />;
+  return <ContentPage tag="Legal" title="Privacy Policy" intro="How the Firmscope service handles business data." items={[["Data collected","Account holder name, company, email address and the business records a customer uploads. Marketing preferences are stored when selected."],["Use of data","Data is used to operate the workspace, enrich contacts, run AI analysis and administer subscriptions."],["Service providers","Supabase provides authentication and database hosting. Google Gemini processes the account record and contact names and titles submitted for AI analysis. Stripe processes payments. Vercel may host the application."],["Cookies","Cookies are used to keep signed-in sessions active."],["Customer responsibility","Customers must have a lawful basis to upload and process the business contact data they bring to the platform."],["Control and retention","Customers can delete accounts, contacts, sources and lists in the workspace. Account data is retained while the account remains open."]]} />;
 }
