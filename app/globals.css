@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #0f8a4b;
+  --color-brand-dark: #0b6b3a;
+  --color-ink: #18191d;
+  --color-muted: #55565c;
+  --color-cream: #fdfbf7;
+  --color-line: #e6e4df;
+  --color-mark: #cdf5dc;
+  --font-sans: var(--f-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--f-display), Georgia, serif;
+  --font-mono: var(--f-mono), ui-monospace, monospace;
+}
+
+body { background: var(--color-cream); color: var(--color-ink); }
+
+@utility wrap { margin-inline: auto; width: 100%; max-width: 72rem; padding-inline: 1.5rem; }
+@utility btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  border-radius: 9999px; padding: .875rem 1.75rem; font-weight: 500; cursor: pointer;
+  &:disabled { opacity: .5; }
+}
+
+@layer components {
+  .btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
+  .btn-outline { @apply btn border-2 border-ink text-ink hover:bg-ink hover:text-white; }
+  .btn-soft { @apply btn bg-neutral-100 text-ink hover:bg-neutral-200; }
+  .field { @apply w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/25; }
+  .card { @apply rounded-2xl border border-line bg-white p-6; }
+  .display { @apply font-display tracking-tight leading-[1.02]; }
+  .tag { @apply relative inline-block border border-neutral-300 px-3 py-1 font-mono text-sm uppercase tracking-wider before:absolute before:-left-px before:-top-px before:size-3 before:border-l-2 before:border-t-2 before:border-brand after:absolute after:-bottom-px after:-right-px after:size-3 after:border-b-2 after:border-r-2 after:border-brand; }
+}
