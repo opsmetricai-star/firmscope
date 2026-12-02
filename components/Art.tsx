@@ -9,7 +9,7 @@ export function ProductMock() {
       </div>
       <div className="flex min-h-80 sm:min-h-[30rem]">
         <div className="w-[28%] max-w-56 border-r border-line bg-neutral-50 p-2 sm:p-4">
-          <p className="text-[1.25em] font-semibold">firmscope</p>
+          <p className="flex items-center gap-1.5 text-[1.25em] font-semibold"><img src="/logo.png" alt="" className="size-[1.2em]" />firmscope</p>
           <p className="mt-3 rounded border border-line bg-white px-2 py-1 text-neutral-400">Search</p>
           <p className="mt-3 font-mono text-[0.8em] uppercase text-neutral-400">Your workspace</p>
           <ul className="mt-1 space-y-1">
@@ -63,8 +63,8 @@ export function NetworkArt() {
           </g>
         );
       }))}
-      <ellipse cx={cx} cy={cy + 8} rx="62" ry="36" fill="#0b6b3a" />
-      <ellipse cx={cx} cy={cy} rx="62" ry="36" fill="#0f8a4b" stroke="#fff" />
+      <ellipse cx={cx} cy={cy + 8} rx="62" ry="36" fill="#01502e" />
+      <ellipse cx={cx} cy={cy} rx="62" ry="36" fill="#026d3f" stroke="#fff" />
       <text x={cx} y={cy + 6} textAnchor="middle" fill="#fff" fontSize="17" fontWeight="600">firmscope</text>
     </svg>
   );

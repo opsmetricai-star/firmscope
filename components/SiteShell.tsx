@@ -15,7 +15,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
       <main>{children}</main>
       <footer className="bg-ink text-white">
         <div className="wrap grid gap-10 py-16 md:grid-cols-4">
-          <Logo />
+          <Logo onDark />
           {cols.map(([title, links]) => (
             <div key={title}>
               <h3 className="mb-4 font-mono text-sm uppercase text-neutral-400">{title}</h3>
